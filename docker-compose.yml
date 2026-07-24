@@ -1,0 +1,47 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nextjs-docker-template:latest
+    container_name: nextjs-docker-template
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      # Exemplo de variável de ambiente customizada da aplicação.
+      # NEXT_PUBLIC_API_URL: "https://api.exemplo.com"
+    healthcheck:
+      # Usa 127.0.0.1 em vez de "localhost": veja o comentário equivalente no Dockerfile.
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ---------------------------------------------------------------------
+  # Exemplo (desabilitado): banco de dados PostgreSQL.
+  #
+  # Caso a aplicação use API Routes/Route Handlers com persistência de
+  # dados, descomente o serviço abaixo, adicione a variável DATABASE_URL
+  # ao serviço "app" (ex: postgres://postgres:postgres@db:5432/app) e
+  # inclua "depends_on: [db]" no serviço "app".
+  # ---------------------------------------------------------------------
+  # db:
+  #   image: postgres:16-alpine
+  #   container_name: nextjs-docker-template-db
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_USER: postgres
+  #     POSTGRES_PASSWORD: postgres
+  #     POSTGRES_DB: app
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - db_data:/var/lib/postgresql/data
+
+# volumes:
+#   db_data:

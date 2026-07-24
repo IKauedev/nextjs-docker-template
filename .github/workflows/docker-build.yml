@@ -1,0 +1,29 @@
+name: Build da imagem Docker
+
+# Valida, a cada push e pull request para a branch main, que a imagem
+# Docker da aplicação Next.js continua buildando corretamente.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  docker-build:
+    name: Build (sem push)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build da imagem (apenas validação, sem publicar)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: nextjs-docker-template:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
